@@ -25,7 +25,9 @@ case ${PROG_TYPE} in
   ADDITIONAL_ARGS=(-d direction=Ingress -d default_iface=eth0)
   ;;
 "xdp")
-  ADDITIONAL_ARGS=(-d default_iface=eth0)
+  # The runner's eth0 driver rejects native XDP (EOPNOTSUPP); lo has no native XDP support, so the
+  # kernel falls back to generic XDP.
+  ADDITIONAL_ARGS=(-d default_iface=lo)
   ;;
 "fentry" | "fexit")
   ADDITIONAL_ARGS=(-d fn_name=try_to_wake_up)

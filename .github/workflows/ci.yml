@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         runner:
-          - ubuntu-latest # x86
+          - blacksmith-4vcpu-ubuntu-2604 # x86
         program:
           - kprobe
           - kretprobe
@@ -49,34 +49,27 @@ jobs:
           - tp_btf
           - tracepoint
         include:
-          - runner: macos-15-intel # x86
-            program: kprobe
-          - runner: macos-15 # arm64
+          - runner: blacksmith-6vcpu-macos-latest # arm64
             program: kprobe
           # Test that crate_name == program_type doesn't cause duplicate symbol errors.
-          - runner: ubuntu-latest
+          - runner: blacksmith-4vcpu-ubuntu-2604
             program: uprobe
             crate_name: uprobe
-          - runner: ubuntu-latest
+          - runner: blacksmith-4vcpu-ubuntu-2604
             program: uretprobe
             crate_name: uretprobe
 
     runs-on: ${{ matrix.runner }}
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: useblacksmith/checkout@v1
 
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: clippy,rust-src,rustfmt
 
       - uses: dtolnay/rust-toolchain@stable
-        if: runner.os == 'macOS' && runner.arch == 'X64'
-        with:
-          targets: x86_64-unknown-linux-musl
-
-      - uses: dtolnay/rust-toolchain@stable
-        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        if: runner.os == 'macOS'
         with:
           targets: aarch64-unknown-linux-musl
 
@@ -112,7 +105,7 @@ jobs:
     if: always()
     needs:
       - build
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2604
     steps:
       - uses: re-actors/alls-green@release/v1
         with:
