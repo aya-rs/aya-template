@@ -78,7 +78,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - uses: taiki-e/install-action@v2.90.13
+      - uses: taiki-e/install-action@v2
         with:
           tool: cargo-generate
 
@@ -90,7 +90,7 @@ jobs:
           brew bundle
           echo $(brew --prefix llvm)/bin >> $GITHUB_PATH
 
-      - uses: taiki-e/install-action@v2.90.13
+      - uses: taiki-e/install-action@v2
         with:
           tool: bpf-linker
 
