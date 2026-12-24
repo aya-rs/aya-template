@@ -1,5 +1,11 @@
 #![no_std]
 #![no_main]
+{%- if program_type != "sk_msg" %}
+
+// Put code that is shared with user space in this crate.
+#[rustfmt::skip]
+use {{crate_name}}_common as _;
+{%- endif %}
 {% case program_type -%}
 {%- when "kprobe" %}
 use aya_ebpf::{macros::kprobe, programs::ProbeContext};

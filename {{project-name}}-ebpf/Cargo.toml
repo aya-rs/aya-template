@@ -7,7 +7,9 @@ edition.workspace = true
 {{ project-name }}-common = { path = "../{{ project-name }}-common" }
 
 aya-ebpf = { workspace = true }
+{%- if program_type != "socket_filter" %}
 aya-log-ebpf = { workspace = true }
+{%- endif %}
 
 [build-dependencies]
 which = { workspace = true }

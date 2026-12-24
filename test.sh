@@ -65,6 +65,9 @@ clean_up() {
 }
 trap clean_up EXIT
 
+# Fail on warnings from rustc, clippy and cargo itself.
+CARGO_ARGS=(--config 'build.warnings="deny"')
+
 pushd "${TMP_DIR}"
 cargo generate --path "${TEMPLATE_DIR}" -n "${CRATE_NAME}" -d program_type="${PROG_TYPE}" "${ADDITIONAL_ARGS[@]}"
 pushd "${CRATE_NAME}"
@@ -77,14 +80,14 @@ case $OS in
     ARCH="aarch64"
   fi
   TARGET=${ARCH}-unknown-linux-musl
-  cargo build --package "${CRATE_NAME}" --release \
+  cargo build "${CARGO_ARGS[@]}" --package "${CRATE_NAME}" --release \
     --target="${TARGET}" \
     --config=target."${TARGET}".linker=\"rust-lld\"
   ;;
 "Linux")
   cargo +nightly fmt --all -- --check
-  cargo build --package "${CRATE_NAME}"
-  cargo build --package "${CRATE_NAME}" --release
+  cargo build "${CARGO_ARGS[@]}" --package "${CRATE_NAME}"
+  cargo build "${CARGO_ARGS[@]}" --package "${CRATE_NAME}" --release
   # We cannot run clippy over the whole workspace at once due to feature unification. Since both
   # ${CRATE_NAME} and ${CRATE_NAME}-ebpf depend on ${CRATE_NAME}-common and ${CRATE_NAME} activates
   # ${CRATE_NAME}-common's aya dependency, we end up trying to compile the panic handler twice: once
@@ -99,8 +102,8 @@ case $OS in
   # care about unwinding behavior.
   #
   # `+nightly` because "the option `Z` is only accepted on the nightly compiler".
-  cargo +nightly clippy --exclude "${CRATE_NAME}-ebpf" --all-targets --workspace -- --deny warnings
-  cargo +nightly clippy --package "${CRATE_NAME}-ebpf" --all-targets -- --deny warnings -C panic=abort -Zpanic_abort_tests
+  cargo +nightly clippy "${CARGO_ARGS[@]}" --exclude "${CRATE_NAME}-ebpf" --all-targets --workspace
+  cargo +nightly clippy "${CARGO_ARGS[@]}" --package "${CRATE_NAME}-ebpf" --all-targets -- -C panic=abort -Zpanic_abort_tests
 
   expect <<EOF
     set timeout 30        ;# Increase timeout if necessary

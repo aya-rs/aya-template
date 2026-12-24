@@ -52,6 +52,12 @@ use clap::Parser;
 #[rustfmt::skip]
 use log::{debug, warn};
 use tokio::signal;
+{%- if program_type != "sk_msg" %}
+
+// Put code that is shared with the eBPF program in this crate.
+#[rustfmt::skip]
+use {{crate_name}}_common as _;
+{%- endif %}
 
 {% if program_types_with_opts contains program_type -%}
 #[derive(Debug, Parser)]
